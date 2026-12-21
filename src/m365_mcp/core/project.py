@@ -23,6 +23,13 @@ def whos(items: list[dict[str, Any]] | None, limit: int | None = None) -> list[s
     return out[:limit] if limit else out
 
 
+def web_link(value: Any) -> str | None:
+    """An item's Outlook on the web address (Graph's webLink), only when it is an http(s) address: nothing
+    else is handed to a person to click."""
+    v = value.strip() if isinstance(value, str) else ""
+    return v if v.lower().startswith(("https://", "http://")) else None
+
+
 def compact(d: dict[str, Any]) -> dict[str, Any]:
     """Drop empty values and false booleans: absent means no."""
     return {k: v for k, v in d.items() if not (v is None or v is False or (isinstance(v, (str, list, dict)) and not v))}

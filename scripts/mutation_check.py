@@ -23,6 +23,12 @@ SRC = ROOT / "src" / "m365_mcp"
 # (what it protects, file, [(original, replacement), ...], test selector that must fail)
 MUTATIONS = [
     (
+        "only an http(s) address becomes a link",
+        "core/project.py",
+        [('return v if v.lower().startswith(("https://", "http://")) else None', "return v or None")],
+        "tests/unit/test_web_links.py",
+    ),
+    (
         "the guard asks for confirmation",
         "core/guard.py",
         [("if needs_confirmation and user_confirmed is not True:", "if False:")],
