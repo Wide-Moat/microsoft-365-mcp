@@ -18,7 +18,7 @@ from m365_mcp.core.errors import M365Error, invalid
 from m365_mcp.core.html import cap, content_block, content_line, html_to_text, prepare_outgoing, text_to_html
 from m365_mcp.core.ids import segment
 from m365_mcp.core.meetings import event_join_url, meeting_for, transcript_text
-from m365_mcp.core.project import clamp_limit, compact, page_result, who
+from m365_mcp.core.project import clamp_limit, compact, page_result, web_link, who
 from m365_mcp.core.resolve import Who, groups_among, one, recipients
 from m365_mcp.core.time import from_graph, graph_dt, known, parse, window, zone
 from m365_mcp.graph.errors import GraphError
@@ -108,7 +108,7 @@ def event_view(e: dict[str, Any], c: Call, *, attendees: bool = False) -> dict[s
             "cancelled": e.get("isCancelled") is True,
             "show_as": e.get("showAs"),
             "recurring": e.get("type") if e.get("type") in ("occurrence", "exception", "seriesMaster") else None,
-            "link": e.get("webLink"),
+            "link": web_link(e.get("webLink")),
         }
     )
     # On an invitation the organiser is who is calling the meeting: listed first, so "who is coming"

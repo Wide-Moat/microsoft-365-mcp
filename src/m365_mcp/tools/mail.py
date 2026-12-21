@@ -29,7 +29,7 @@ from m365_mcp.core.html import (
     prepare_outgoing,
     text_to_html,
 )
-from m365_mcp.core.project import clamp_limit, compact, page_result, who, whos
+from m365_mcp.core.project import clamp_limit, compact, page_result, web_link, who, whos
 from m365_mcp.core.resolve import (
     SYSTEM_FOLDER_IDS,
     WELL_KNOWN,
@@ -64,7 +64,7 @@ SETTLE_READS = 6  # seconds a send that lost a race waits for the sent draft to 
 
 _ENVELOPE = (
     "id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,flag,categories,"
-    "hasAttachments,bodyPreview,importance,isDraft,conversationId,parentFolderId"
+    "hasAttachments,bodyPreview,importance,isDraft,conversationId,parentFolderId,webLink"
 )
 
 
@@ -105,6 +105,7 @@ def envelope(m: dict[str, Any], c: Call) -> dict[str, Any]:
             "draft": m.get("isDraft") is True,
             "folder": m.get("folder"),
             "preview": _fenced_preview(m),
+            "link": web_link(m.get("webLink")),
         }
     )
 
