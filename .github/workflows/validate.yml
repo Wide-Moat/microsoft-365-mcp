@@ -4,12 +4,11 @@ name: validate
 
 on:
   workflow_dispatch:
-  # publish.yml runs every check here on the release tag before anything is published.
+  # publish.yml runs every check here on a push to main and on a release tag, before anything is published. No `push`
+  # of its own: the two would share the concurrency group below and cancel each other.
   workflow_call:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-  push:
-    branches: [main]
 
 concurrency:
   group: validate-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}

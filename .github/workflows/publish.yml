@@ -1,13 +1,16 @@
+# A push to main publishes the image as sha-<7 hex of the commit>, after the same checks, build and scan: the tag our platform
+# names its own images by, so its bot can follow main.
 # A tag v<x.y.z> publishes that version, and only after every check in validate.yml passed on it:
 #   the image (linux/amd64 and linux/arm64, one manifest list), scanned before any tag is pushed;
 #   the chart, oci://ghcr.io/wide-moat/charts/microsoft-365-mcp:<x.y.z>, pointing at that image;
 #   a GitHub Release whose notes are the version's CHANGELOG section, the digest to pin and the chart.
-# Image tags: <x.y.z> and <x.y>, nothing else (no `latest`, no staging tag): an installation pins a version
-# or a digest. The archive built once is checked on both platforms, scanned, and then pushed as it is.
+# Image tags: sha-<commit>, <x.y.z> and <x.y>, nothing else (no `latest`, no staging tag): an installation pins one
+# of them with its digest, or the digest. The archive built once is checked on both platforms, scanned, and then pushed as it is.
 name: publish
 
 on:
   push:
+    branches: [main]
     tags: ["v*.*.*"]
 
 permissions:
@@ -40,6 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: the tag is the version everywhere
+        if: github.ref_type == 'tag'
         run: |
           set -euo pipefail
           v="${GITHUB_REF_NAME#v}"
@@ -87,7 +91,9 @@ jobs:
       - name: each platform runs unprivileged, with this version, without a fixable HIGH or CRITICAL
         run: |
           set -euo pipefail
-          v="${GITHUB_REF_NAME#v}"
+          # On main there is no tag to say the version: the package's own is what the image must answer.
+          if [ "$GITHUB_REF_TYPE" = tag ]; then v="${GITHUB_REF_NAME#v}"
+          else v=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml); test -n "$v"; fi
           for arch in amd64 arm64; do
             skopeo copy --override-arch "$arch" oci-archive:/tmp/image.tar "docker-daemon:m365-mcp:$arch"
             got=$(docker run --rm --platform "linux/$arch" --entrypoint python "m365-mcp:$arch" -c \
@@ -121,16 +127,17 @@ jobs:
           sys.exit(1 if vulns else 0)
           PY
           done
-      - name: push the checked archive under the version's tags
+      - name: push the checked archive under the version's tag, or the commit's on main
         id: build
         env:
           ACTOR: ${{ github.actor }}
           TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          v="${GITHUB_REF_NAME#v}"
+          # A release tag does not push sha-<commit> again: main already did, and a rebuild has another digest.
+          if [ "$GITHUB_REF_TYPE" = tag ]; then t="${GITHUB_REF_NAME#v}"; else t="sha-${GITHUB_SHA::7}"; fi
           echo "$TOKEN" | skopeo login ghcr.io -u "$ACTOR" --password-stdin
-          skopeo copy --all --preserve-digests --digestfile /tmp/digest oci-archive:/tmp/image.tar "docker://$IMAGE:$v"
+          skopeo copy --all --preserve-digests --digestfile /tmp/digest oci-archive:/tmp/image.tar "docker://$IMAGE:$t"
           digest=$(cat /tmp/digest)
           case "$digest" in sha256:*) ;; *) echo "no digest after push: ${digest}"; exit 1;; esac
           echo "what an installation should pin: $IMAGE@$digest"
@@ -140,6 +147,7 @@ jobs:
   # list and its updates never interleave with another's; a run waiting here may be replaced by a newer
   # one, which reads the registry afresh and sets every <x.y> again.
   alias:
+    if: github.ref_type == 'tag'
     needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -171,6 +179,7 @@ jobs:
           done
 
   chart:
+    if: github.ref_type == 'tag'
     needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -196,6 +205,7 @@ jobs:
             | grep -qx "version: ${version}"
 
   release:
+    if: github.ref_type == 'tag'
     needs: [image, chart]
     runs-on: ubuntu-latest
     timeout-minutes: 10
