@@ -3,7 +3,7 @@
 Free and open source (Apache-2.0). It lets an AI agent work in a person's Outlook, calendar, Teams,
 OneDrive and the rest of Microsoft 365, with the smallest context and tools that do the work.
 
-[![validate](https://github.com/Wide-Moat/microsoft-365-mcp/actions/workflows/validate.yml/badge.svg)](https://github.com/Wide-Moat/microsoft-365-mcp/actions/workflows/validate.yml)
+[![publish](https://github.com/Wide-Moat/microsoft-365-mcp/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/Wide-Moat/microsoft-365-mcp/actions/workflows/publish.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0c0c0d)](LICENSE)
 
 | Your mailbox lives in | Use |

@@ -3,7 +3,7 @@
 #
 # BASE_IMAGE: a registry mirror or proxy may stand in for Docker Hub; keep the digest, so the base cannot change
 # under the same name.
-ARG BASE_IMAGE=python:3.12-slim-bookworm@sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70
+ARG BASE_IMAGE=python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
 
 FROM ${BASE_IMAGE} AS build
 WORKDIR /src

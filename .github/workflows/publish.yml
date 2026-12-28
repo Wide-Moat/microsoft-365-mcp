@@ -1,5 +1,6 @@
 # A push to main publishes the image as sha-<7 hex of the commit>, after the same checks, build and scan: the tag our platform
 # names its own images by, so its bot can follow main.
+# Not every commit gets a tag: a run waiting behind another is replaced by a newer one.
 # A tag v<x.y.z> publishes that version, and only after every check in validate.yml passed on it:
 #   the image (linux/amd64 and linux/arm64, one manifest list), scanned before any tag is pushed;
 #   the chart, oci://ghcr.io/wide-moat/charts/microsoft-365-mcp:<x.y.z>, pointing at that image;
