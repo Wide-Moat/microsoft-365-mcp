@@ -23,7 +23,7 @@
         {
           "type": "named",
           "name": "--publish",
-          "value": "8001:8001"
+          "value": "127.0.0.1:8001:8001"
         },
         {
           "type": "named",
@@ -63,7 +63,7 @@
         },
         {
           "name": "M365_LINKS_BASE_URL",
-          "description": "The https address of port 8001, where the agent's sandbox downloads and uploads files through signed links, for example https://m365-files.example.com",
+          "description": "The https address your reverse proxy serves port 8001 at, where the agent's sandbox downloads and uploads files through signed links, for example https://m365-files.example.com",
           "isRequired": true
         },
         {

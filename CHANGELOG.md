@@ -6,7 +6,7 @@
 |---|---|
 | Mail | messages carry `link`, the message in Outlook on the web |
 | MCP Registry | the server is listed in the public MCP Registry as `io.github.Wide-Moat/microsoft-365-mcp`: `server.json` describes the image and its settings, the image carries the matching label, and a release publishes the listing |
-| Dependencies | httpx 0.29.0, nh3 0.3.8 |
+| Setup guide | the `docker run` example publishes its ports to the machine itself only: the gateway and the https proxy reach them there |
 
 ## 0.2.0: many replicas, JSON logs, metrics on their own port, a Helm chart
 

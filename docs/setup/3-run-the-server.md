@@ -42,11 +42,15 @@ only to Microsoft's own domains. Behind a TLS-inspecting proxy, give its CA in `
 ```sh
 mkdir -p keys && printf 'k1:%s\n' "$(openssl rand 32 | basenc --base64url | tr -d '=')" > keys/key
 chmod 0400 keys/key && sudo chown 10001 keys/key
-docker run -d --name m365-mcp -p 8000:8000 -p 8001:8001 -p 9090:9090 \
+docker run -d --name m365-mcp \
+  -p 127.0.0.1:8000:8000 -p 127.0.0.1:8001:8001 -p 127.0.0.1:9090:9090 \
   -v "$PWD/keys:/run/keys:ro" -e M365_KEY_FILE=/run/keys/key \
   -e M365_LINKS_BASE_URL='https://m365-files.example.com' \
   ghcr.io/wide-moat/microsoft-365-mcp:<version>
 ```
+
+The ports are open on this machine only: run your gateway and the https proxy for port 8001 here, or put
+them in one container network with the server.
 
 The key file must be a regular file of the server's user (uid 10001), readable by nobody else.
 Without `M365_STATE_URL` or `M365_STATE_SENTINELS` the shared state is this process's memory: run one.

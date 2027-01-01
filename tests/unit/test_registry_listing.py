@@ -61,7 +61,7 @@ def test_every_listed_setting_is_read_by_the_server():
     assert [n for n in names if f'"{n}"' not in source] == []
 
 
-def test_the_port_that_must_not_be_public_is_published_to_this_machine_only():
+def test_every_port_is_published_to_this_machine_only():
     published = [a["value"] for a in PACKAGE["runtimeArguments"] if a["name"] == "--publish"]
-    assert [p for p in published if p.endswith(":8000")] == ["127.0.0.1:8000:8000"]
-    assert not [p for p in published if p.endswith(":9090")]
+    # 8000 is for the gateway alone; 8001 is plain http and goes out through an https proxy
+    assert published == ["127.0.0.1:8000:8000", "127.0.0.1:8001:8001"]
