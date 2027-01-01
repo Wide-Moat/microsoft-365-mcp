@@ -1,7 +1,10 @@
 # Microsoft 365 connector for AI agents
 
-Free and open source (Apache-2.0). It lets an AI agent work in a person's Outlook, calendar, Teams,
-OneDrive and the rest of Microsoft 365, with the smallest context and tools that do the work.
+A free and open source (Apache-2.0) MCP server that lets an AI agent work in a person's Outlook,
+calendar, Teams, OneDrive and the rest of Microsoft 365, with the smallest context and tools that do
+the work.
+
+Project page: [widemoat.ai/open-source/microsoft-365](https://widemoat.ai/open-source/microsoft-365)
 
 [![validate](https://github.com/Wide-Moat/microsoft-365-mcp/actions/workflows/validate.yml/badge.svg)](https://github.com/Wide-Moat/microsoft-365-mcp/actions/workflows/validate.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0c0c0d)](LICENSE)
@@ -165,7 +168,7 @@ replicas as the load needs.
 
 ```sh
 scripts/new-sealing-key.sh m365 m365-key
-helm upgrade --install microsoft-365-mcp oci://ghcr.io/wide-moat/charts/microsoft-365-mcp --version 0.2.0 \
+helm upgrade --install microsoft-365-mcp oci://ghcr.io/wide-moat/charts/microsoft-365-mcp --version 0.2.1 \
   -n m365 --set key.existingSecret=m365-key --set linksBaseUrl=https://<address of the links port> \
   --set state.url=redis://<your redis>:6379/0
 ```

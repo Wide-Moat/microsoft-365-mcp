@@ -18,6 +18,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/
 COPY --from=build /deps /opt/deps
 COPY --from=build /app /opt/app
 ENV PYTHONPATH=/opt/app:/opt/deps PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8000 LINKS_PORT=8001
+LABEL io.modelcontextprotocol.server.name="io.github.Wide-Moat/microsoft-365-mcp"
 USER 10001
 EXPOSE 8000 8001 9090
 ENTRYPOINT ["python", "-m", "m365_mcp.main"]

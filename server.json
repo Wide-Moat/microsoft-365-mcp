@@ -1,0 +1,85 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Wide-Moat/microsoft-365-mcp",
+  "title": "Microsoft 365",
+  "description": "Self-hosted: Outlook, calendar, Teams, OneDrive and more in Microsoft 365, behind your MCP gateway.",
+  "version": "0.2.1",
+  "websiteUrl": "https://widemoat.ai/open-source/microsoft-365",
+  "repository": {
+    "url": "https://github.com/Wide-Moat/microsoft-365-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/wide-moat/microsoft-365-mcp:0.2.1",
+      "runtimeHint": "docker",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--publish",
+          "value": "127.0.0.1:8000:8000"
+        },
+        {
+          "type": "named",
+          "name": "--publish",
+          "value": "127.0.0.1:8001:8001"
+        },
+        {
+          "type": "named",
+          "name": "--volume",
+          "value": "{keys_dir}:/run/keys:ro",
+          "variables": {
+            "keys_dir": {
+              "description": "A directory on the host holding the sealing key in a file named key, readable by uid 10001 alone; docs/setup/3-run-the-server.md has the two commands that make it",
+              "isRequired": true,
+              "format": "filepath"
+            }
+          }
+        }
+      ],
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://localhost:8000/mcp",
+        "headers": [
+          {
+            "name": "Authorization",
+            "description": "Bearer and the person's Microsoft Graph access token. Your MCP gateway signs the person in and sends it",
+            "isRequired": true,
+            "isSecret": true
+          },
+          {
+            "name": "X-M365-Areas",
+            "description": "Fewer products for this person, comma-separated, for example mail,calendar"
+          }
+        ]
+      },
+      "environmentVariables": [
+        {
+          "name": "M365_KEY_FILE",
+          "description": "The sealing key file inside the container",
+          "isRequired": true,
+          "default": "/run/keys/key"
+        },
+        {
+          "name": "M365_LINKS_BASE_URL",
+          "description": "The https address your reverse proxy serves port 8001 at, where the agent's sandbox downloads and uploads files through signed links, for example https://m365-files.example.com",
+          "isRequired": true
+        },
+        {
+          "name": "M365_EXPECTED_CLIENT_IDS",
+          "description": "Your Entra app's Application (client) ID. A token issued to any other app is refused",
+          "isRequired": true
+        },
+        {
+          "name": "M365_AREAS",
+          "description": "The products the agent gets, comma-separated, for example mail,calendar,teams. All but bookings by default"
+        },
+        {
+          "name": "M365_ALLOWED_RECIPIENT_DOMAINS",
+          "description": "Domains that mail, invitations, file shares and Teams messages may reach, comma-separated. No limit by default"
+        }
+      ]
+    }
+  ]
+}
